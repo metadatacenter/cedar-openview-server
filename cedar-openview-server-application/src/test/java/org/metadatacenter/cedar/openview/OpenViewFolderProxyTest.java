@@ -105,6 +105,18 @@ class OpenViewFolderProxyTest {
     }
   }
 
+  @Test void pagingLinksKeepTheHttpsOriginForwardedByIngress() throws Exception {
+    status.set(200);
+    body = "{\"paging\":{\"first\":\"http://127.0.0.1:9007/open/folders/x?offset=0&limit=1\"}}";
+    String path = "/folders/" + FOLDER_UUID;
+    var response = CLIENT.send(HttpRequest.newBuilder(URI.create("http://localhost:" + SERVER.getLocalPort() + path))
+        .header("X-Forwarded-Proto", "https").header("X-Forwarded-Host", "openview.example.org")
+        .GET().build(), HttpResponse.BodyHandlers.ofString());
+    assertEquals(200, response.statusCode(), response.body());
+    assertEquals("https://openview.example.org" + path + "?offset=0&limit=1",
+        JsonMapper.STRICT_MAPPER.readTree(response.body()).path("paging").path("first").asText());
+  }
+
   @Test void relaysRefusalsUnchangedWithoutFallbackOrRetry() throws Exception {
     body = "{\"status\":\"UNAUTHORIZED\",\"paging\":{\"first\":\"http://127.0.0.1/should-stay\"}}";
     for (int code : List.of(400, 401, 404, 429, 503, 302)) {
