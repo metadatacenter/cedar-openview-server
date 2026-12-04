@@ -3,7 +3,7 @@
   "info" : {
     "description" : "Better Metadata - Better Science\n\nFolders and artifacts use type-qualified selectors: `folders/<uuid>`, `templates/<uuid>`,\n`template-elements/<uuid>`, `template-fields/<uuid>`, or `template-instances/<uuid>`.\nTyped routes include the type once, for example `/templates/<uuid>`. Query parameters and\ncommand-body selectors retain the type, including folder parameters. Percent-encoded full\nIRIs remain accepted for compatibility. Stored document identities and references remain\nfull IRIs; legacy repository hosts must remain absolute until their data is migrated.\n\nThe OpenView server keeps published OpenView links resolving for a reader who has no CEDAR\naccount. It decides nothing itself: every route relays the resource server's anonymous `/open`\nroute for the same artifact or folder, forwards no credential, and answers with what that route\nanswered. A folder listing's paging links are rewritten to point back at OpenView.\n\nAn artifact or folder is served when it is open itself, or when a folder above it is. Anything\nelse is refused, and nothing here writes.\n",
     "title" : "CEDAR OpenView Server API",
-    "version" : "3.0.0"
+    "version" : "3.0.1"
   },
   "paths" : {
     "/" : {
