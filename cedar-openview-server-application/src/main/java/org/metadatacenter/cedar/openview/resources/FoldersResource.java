@@ -59,15 +59,19 @@ public class FoldersResource extends AbstractOpenViewResource {
       @PathParam(PP_ID) String id,
       @Parameter(description = "Comma-separated artifact types to include, in place of all of them.")
       @QueryParam(QP_RESOURCE_TYPES) Optional<String> resourceTypes,
-      @Parameter(description = "Which versions to include: `latest`, `latest-published`, `latest-draft`, or `all`.")
+      @Parameter(description = "Which versions to include: `latest`, `latest-by-status`, or `all`.",
+          schema = @Schema(allowableValues = {"latest", "latest-by-status", "all"}))
       @QueryParam(QP_VERSION) Optional<String> versionParam,
-      @Parameter(description = "Filter by publication status: `draft` or `published`.")
+      @Parameter(description = "Filter by publication status: `bibo:draft`, `bibo:published`, or `all`.",
+          schema = @Schema(allowableValues = {"bibo:draft", "bibo:published", "all"}))
       @QueryParam(QP_PUBLICATION_STATUS) Optional<String> publicationStatusParam,
       @Parameter(description = "Comma-separated sort fields; a leading `-` reverses one.")
       @QueryParam(QP_SORT) Optional<String> sortParam,
-      @Parameter(description = "How many entries to return, from 1 to 500. Defaults to 100.")
+      @Parameter(description = "How many entries to return, from 1 to 500. Defaults to 100.",
+          schema = @Schema(minimum = "1", maximum = "500", defaultValue = "100"))
       @QueryParam(QP_LIMIT) Optional<Integer> limitParam,
-      @Parameter(description = "Number of entries to skip before the first one returned.")
+      @Parameter(description = "Number of entries to skip before the first one returned.",
+          schema = @Schema(minimum = "0", defaultValue = "0"))
       @QueryParam(QP_OFFSET) Optional<Integer> offsetParam) throws CedarException {
     PagedQuery.refusePageNumbers(uriInfo.getQueryParameters(), PagedQuery.pageNumbersWithdrawn(
         cedarConfig.getResourceRESTAPI().getPagination().getDefaultPageSize(),
