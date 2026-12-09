@@ -1,5 +1,6 @@
 package org.metadatacenter.cedar.openview.resources;
 
+import org.jspecify.annotations.Nullable;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.ws.rs.core.HttpHeaders;
@@ -81,7 +82,7 @@ public abstract class AbstractOpenViewResource extends CedarMicroserviceResource
   }
 
   /** The body with every paging link moved onto this request's path, or null to relay it unchanged. */
-  private byte[] withOwnPagingLinks(byte[] body) {
+  private byte @Nullable [] withOwnPagingLinks(byte[] body) {
     JsonNode tree;
     try {
       tree = JsonMapper.TOLERANT_MAPPER.readTree(body);

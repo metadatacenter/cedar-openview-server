@@ -22,6 +22,10 @@
     <cedar.coverage.line.minimum>0.90</cedar.coverage.line.minimum>
     <!-- Branch coverage measured on 2026-10-26: 75.0%. The build fails below this floor. -->
     <cedar.coverage.branch.minimum>0.73</cedar.coverage.branch.minimum>
+    <!-- The opt-in -Pnullaway profile checks every package of the server, with JSpecify @Nullable
+         marking every value that may be absent. The microservice libraries' packages are listed too.
+         They are annotated the same way, so the server can rely on what their declarations say. -->
+    <nullaway.annotated.packages>org.metadatacenter.cedar.openview,${nullaway.microservice.libraries.packages}</nullaway.annotated.packages>
   </properties>
 
   <dependencies>
