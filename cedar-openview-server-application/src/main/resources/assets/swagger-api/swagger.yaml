@@ -18,7 +18,7 @@ info:
     An artifact or folder is served when it is open itself, or when a folder above it is. Anything
     else is refused, and nothing here writes.
   title: CEDAR OpenView Server API
-  version: 3.0.1
+  version: 3.0.2
 paths:
   /:
     get:
@@ -60,17 +60,26 @@ paths:
         name: resource_types
         schema:
           type: string
-      - description: "Which versions to include: `latest`, `latest-published`, `latest-draft`,\
-          \ or `all`."
+      - description: "Which versions to include: `latest`, `latest-by-status`, or\
+          \ `all`."
         in: query
         name: version
         schema:
           type: string
-      - description: "Filter by publication status: `draft` or `published`."
+          enum:
+          - latest
+          - latest-by-status
+          - all
+      - description: "Filter by publication status: `bibo:draft`, `bibo:published`,\
+          \ or `all`."
         in: query
         name: publication_status
         schema:
           type: string
+          enum:
+          - bibo:draft
+          - bibo:published
+          - all
       - description: Comma-separated sort fields; a leading `-` reverses one.
         in: query
         name: sort
@@ -82,12 +91,17 @@ paths:
         schema:
           type: integer
           format: int32
+          default: 100
+          maximum: 500
+          minimum: 1
       - description: Number of entries to skip before the first one returned.
         in: query
         name: offset
         schema:
           type: integer
           format: int32
+          default: 0
+          minimum: 0
       responses:
         "200":
           content:
