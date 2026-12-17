@@ -56,8 +56,15 @@ public class ValueConstraintsResource extends AbstractOpenViewResource {
 
   @GET @Timed @Path("/{id}/download")
   @Operation(summary = "Download an open value constraint as JSON")
-  @ApiResponse(responseCode = "200", description = "The open value constraint",
-      content = @Content(schema = @Schema(implementation = SchemaArtifactDocument.class)))
+  @ApiResponses({
+      @ApiResponse(responseCode = "200", description = "The open value constraint",
+          content = @Content(schema = @Schema(implementation = SchemaArtifactDocument.class))),
+      @ApiResponse(responseCode = "401", content = @Content(schema = @Schema(implementation = CedarError.class)),
+          description = "The value constraint exists but is not open, and neither is any folder above it"),
+      @ApiResponse(responseCode = "404", content = @Content(schema = @Schema(implementation = CedarError.class)), description = "No such value constraint"),
+      @ApiResponse(responseCode = "503", content = @Content(schema = @Schema(implementation = CedarError.class)),
+          description = "A required backend is unavailable")
+  })
   public Response downloadValueConstraint(@PathParam(PP_ID) String id) throws CedarException {
     return resolveArtifact(id, CedarResourceType.VALUE_CONSTRAINT, "/download");
   }

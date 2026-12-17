@@ -582,6 +582,25 @@ paths:
               schema:
                 $ref: "#/components/schemas/SchemaArtifactDocument"
           description: The open value constraint
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CedarError"
+          description: "The value constraint exists but is not open, and neither is\
+            \ any folder above it"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CedarError"
+          description: No such value constraint
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CedarError"
+          description: A required backend is unavailable
       summary: Download an open value constraint as JSON
       tags:
       - Value constraints
