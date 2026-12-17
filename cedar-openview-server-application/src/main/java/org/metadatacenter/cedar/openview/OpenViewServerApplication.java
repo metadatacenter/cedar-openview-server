@@ -36,6 +36,7 @@ public class OpenViewServerApplication extends CedarMicroserviceApplication<Open
 
     final TemplateFieldsResource fields = new TemplateFieldsResource(cedarConfig);
     environment.jersey().register(fields);
+    environment.jersey().register(new ValueConstraintsResource(cedarConfig));
 
     final TemplateElementsResource elements = new TemplateElementsResource(cedarConfig);
     environment.jersey().register(elements);

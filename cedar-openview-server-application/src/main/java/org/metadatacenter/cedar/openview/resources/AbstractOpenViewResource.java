@@ -33,7 +33,11 @@ public abstract class AbstractOpenViewResource extends CedarMicroserviceResource
   }
 
   protected Response resolveArtifact(String id, CedarResourceType type) throws CedarException {
-    String url = microserviceUrlUtil.getResource().getOpenArtifact(type, id);
+    return resolveArtifact(id, type, "");
+  }
+
+  protected Response resolveArtifact(String id, CedarResourceType type, String suffix) throws CedarException {
+    String url = microserviceUrlUtil.getResource().getOpenArtifact(type, id) + suffix;
     try (ClassicHttpResponse upstream = fetch(url)) {
       return relayed(upstream).build();
     } catch (IOException e) {

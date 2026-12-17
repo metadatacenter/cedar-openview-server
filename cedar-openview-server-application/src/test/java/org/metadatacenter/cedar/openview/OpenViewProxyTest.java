@@ -51,9 +51,22 @@ class OpenViewProxyTest {
   @BeforeAll static void start() throws Exception { SERVER.before(); }
   @AfterAll static void stop() { SERVER.after(); resource.stop(0); }
 
+  @Test void downloadOnlyRelaysTheCheckedResourceRoute() throws Exception {
+    String path = "/value-constraints/11111111-2222-3333-4444-555555555555/download";
+    for (int code : List.of(200, 401, 404)) {
+      status.set(code);
+      int before = paths.size();
+      var response = get(path + "?token=ignored", true);
+      assertEquals(code, response.statusCode());
+      assertEquals("/open" + path, paths.get(before));
+      assertEquals("no-store", response.headers().firstValue("Cache-Control").orElseThrow());
+      assertFalse(headers.get(before).containsKey("Authorization"));
+    }
+  }
+
   @Test void allFamiliesPreserveIdentifiersAndNeverForwardCredentials() throws Exception {
     status.set(200);
-    for (String type : List.of("templates", "template-elements", "template-fields", "template-instances")) {
+    for (String type : List.of("templates", "template-elements", "template-fields", "template-instances", "value-constraints")) {
       for (String id : List.of("11111111-2222-3333-4444-555555555555",
           "https://repo.metadatacenter.orgx/" + type + "/11111111-2222-3333-4444-555555555555")) {
         String path = "/" + type + "/" + URLEncoder.encode(id, StandardCharsets.UTF_8);
