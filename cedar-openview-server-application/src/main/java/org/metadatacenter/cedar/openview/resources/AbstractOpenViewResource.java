@@ -37,7 +37,17 @@ public abstract class AbstractOpenViewResource extends CedarMicroserviceResource
   }
 
   protected Response resolveArtifact(String id, CedarResourceType type, String suffix) throws CedarException {
-    String url = microserviceUrlUtil.getResource().getOpenArtifact(type, id) + suffix;
+    return resolveArtifact(id, type, suffix, Map.of());
+  }
+
+  /**
+   * Relays the resource server's open route for an artifact, with {@code query} as its only parameters. The caller's
+   * query is not forwarded as sent: {@code query} holds only the parameters the route declares, already bound to their
+   * types.
+   */
+  protected Response resolveArtifact(String id, CedarResourceType type, String suffix, Map<String, String> query)
+      throws CedarException {
+    String url = withQuery(microserviceUrlUtil.getResource().getOpenArtifact(type, id) + suffix, query);
     try (ClassicHttpResponse upstream = fetch(url)) {
       return relayed(upstream).build();
     } catch (IOException e) {
@@ -52,11 +62,7 @@ public abstract class AbstractOpenViewResource extends CedarMicroserviceResource
    * own path, keeping the normalized query the resource server wrote.
    */
   protected Response resolveFolder(String id, Map<String, String> query) throws CedarException {
-    StringJoiner parameters = new StringJoiner("&");
-    query.forEach((name, value) -> parameters.add(
-        URLEncoder.encode(name, StandardCharsets.UTF_8) + "=" + URLEncoder.encode(value, StandardCharsets.UTF_8)));
-    String url = microserviceUrlUtil.getResource().getOpenArtifact(CedarResourceType.FOLDER, id)
-        + (query.isEmpty() ? "" : "?" + parameters);
+    String url = withQuery(microserviceUrlUtil.getResource().getOpenArtifact(CedarResourceType.FOLDER, id), query);
     try (ClassicHttpResponse upstream = fetch(url)) {
       Response.ResponseBuilder result = relayed(upstream);
       if (upstream.getCode() == 200 && upstream.getEntity() != null) {
@@ -67,6 +73,15 @@ public abstract class AbstractOpenViewResource extends CedarMicroserviceResource
     } catch (IOException e) {
       throw new CedarDependencyUnavailableException("Downstream service is unavailable", e);
     }
+  }
+
+  /** The address with each name and value of {@code query} percent-encoded as its query, in the map's order. */
+  private static String withQuery(String url, Map<String, String> query) {
+    if (query.isEmpty()) return url;
+    StringJoiner parameters = new StringJoiner("&");
+    query.forEach((name, value) -> parameters.add(
+        URLEncoder.encode(name, StandardCharsets.UTF_8) + "=" + URLEncoder.encode(value, StandardCharsets.UTF_8)));
+    return url + "?" + parameters;
   }
 
   /**

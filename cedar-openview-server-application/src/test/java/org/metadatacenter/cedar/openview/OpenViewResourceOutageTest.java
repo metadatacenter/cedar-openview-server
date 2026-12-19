@@ -28,10 +28,12 @@ class OpenViewResourceOutageTest {
   /** Folders included: a listing is the resource server's to give, and the graph is never read here. */
   @Test void resourceOutageIsSanitizedAndNeverFallsBackToMongo() throws Exception {
     var client = HttpClient.newHttpClient();
-    for (String type : List.of("templates", "template-elements", "template-fields", "template-instances",
-        "folders")) {
+    for (String route : List.of("templates/", "template-elements/", "template-fields/", "template-instances/",
+        "folders/", "value-constraints/", "value-constraints/{id}/expand?limit=5&lang=fr")) {
+      String path = route.contains("{id}") ? route.replace("{id}", "11111111-2222-3333-4444-555555555555")
+          : route + "11111111-2222-3333-4444-555555555555";
       var response = client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + SERVER.getLocalPort()
-          + "/" + type + "/11111111-2222-3333-4444-555555555555")).GET().build(),
+          + "/" + path)).GET().build(),
           HttpResponse.BodyHandlers.ofString());
       assertEquals(503, response.statusCode(), response.body());
       assertTrue(response.body().contains("Downstream service is unavailable"), response.body());

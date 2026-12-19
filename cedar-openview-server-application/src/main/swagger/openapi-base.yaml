@@ -154,6 +154,85 @@ components:
           additionalProperties:
             type: string
       additionalProperties: false
+    ValueConstraintExpansion:
+      type: object
+      description: |
+        One page of the terms an open coded value constraint admits, read from local terminology
+        snapshots alone. It is the resource server's expansion, relayed unchanged.
+      required:
+        - status
+        - total
+        - totalCapped
+        - offset
+        - limit
+        - members
+        - diagnostics
+      properties:
+        status:
+          type: string
+          enum:
+            - complete
+            - unavailable
+          description: complete when every source was read locally. unavailable when a source, release or
+            reference cannot be read locally; members is then empty and diagnostics says why.
+        total:
+          type: integer
+          format: int32
+          description: How many terms match after the filter and activeOnly, counting at most the ceiling of
+            50,000. 0 when the expansion is unavailable.
+        totalCapped:
+          type: boolean
+          description: Whether the expansion stopped at the ceiling, so that more terms may match than total
+            counts.
+        offset:
+          type: integer
+          format: int32
+          description: The position of the first member returned.
+        limit:
+          type: integer
+          format: int32
+          description: The most members one page returns.
+        members:
+          type: array
+          description: The page. Members are ordered active before inactive, then by display label ignoring
+            case, then by IRI.
+          items:
+            $ref: '#/components/schemas/ValueConstraintExpansionMember'
+        diagnostics:
+          type: array
+          description: Why the expansion is unavailable or capped, and anything noticed while reading it.
+          items:
+            type: string
+    ValueConstraintExpansionMember:
+      type: object
+      description: One term a value constraint admits, as the local release it was read from holds it.
+      required:
+        - iri
+        - inactive
+      properties:
+        iri:
+          type: string
+          description: The term's IRI.
+        code:
+          type: string
+          description: The notation the release declares for the term, else the code its code system derives
+            from the IRI.
+        display:
+          type: string
+          description: The term's label in the requested language when the release holds one, else its
+            preferred label.
+        system:
+          type: string
+          description: The canonical URI of the term's code system, else the vocabulary's acronym.
+        version:
+          type: string
+          description: The identifier of the release the term was read from.
+        inactive:
+          type: boolean
+          description: Whether the release marks the term obsolete or retired.
+        sourceAcronym:
+          type: string
+          description: The acronym of the vocabulary the term was read from.
   securitySchemes:
     api_key:
       type: apiKey

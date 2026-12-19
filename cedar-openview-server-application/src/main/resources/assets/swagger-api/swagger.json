@@ -800,6 +800,137 @@
         "summary" : "Download an open value constraint as JSON",
         "tags" : [ "Value constraints" ]
       }
+    },
+    "/value-constraints/{id}/expand" : {
+      "get" : {
+        "description" : "Return one page of the terms an open coded value constraint admits. The resource server decides openness, resolves every value constraint the open one references, and asks the terminology server to expand the rules; this route relays that answer under OpenView's URL. Only the parameters this route declares are forwarded, and no credential is involved or forwarded. The answer holds only terms, never the identity or metadata of a value constraint the open one references, and it is never cached.",
+        "operationId" : "expandValueConstraint",
+        "parameters" : [ {
+          "description" : "Artifact identifier. Either the bare identifier or the full IRI is accepted.",
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Keeps only the terms whose displayed label, IRI or code contains this text, ignoring case.",
+          "in" : "query",
+          "name" : "filter",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "The most members to return, from 1 to 200. Defaults to 50.",
+          "in" : "query",
+          "name" : "limit",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "default" : 50,
+            "maximum" : 200,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Another name for limit, from 1 to 200. A request that sends both must give them the same value.",
+          "in" : "query",
+          "name" : "count",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "maximum" : 200,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "How many members of the ordered expansion to skip. Defaults to 0.",
+          "in" : "query",
+          "name" : "offset",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Leaves out every term its source marks obsolete. It only narrows what the value constraint admits. Defaults to false.",
+          "in" : "query",
+          "name" : "activeOnly",
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "A BCP-47 language tag, such as fr. Each member displays its label in that language when its release holds one.",
+          "in" : "query",
+          "name" : "lang",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValueConstraintExpansion"
+                }
+              }
+            },
+            "description" : "One page of the expansion, or why it is unavailable"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CedarError"
+                }
+              }
+            },
+            "description" : "The value constraint is not coded, a value constraint it references does not resolve, limit or count is outside 1 to 200, limit and count differ, offset is negative, or lang is malformed"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CedarError"
+                }
+              }
+            },
+            "description" : "The value constraint exists but is not open, and neither is any folder above it"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CedarError"
+                }
+              }
+            },
+            "description" : "A value constraint the open one references is not available"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CedarError"
+                }
+              }
+            },
+            "description" : "No such value constraint"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CedarError"
+                }
+              }
+            },
+            "description" : "A required backend is unavailable"
+          }
+        },
+        "summary" : "List the terms an open coded value constraint admits",
+        "tags" : [ "Value constraints" ]
+      }
     }
   },
   "components" : {
@@ -1192,6 +1323,86 @@
             "description" : "Always `object`."
           }
         }
+      },
+      "ValueConstraintExpansion" : {
+        "type" : "object",
+        "description" : "One page of the terms an open coded value constraint admits, read from local terminology\nsnapshots alone. It is the resource server's expansion, relayed unchanged.\n",
+        "properties" : {
+          "diagnostics" : {
+            "type" : "array",
+            "description" : "Why the expansion is unavailable or capped, and anything noticed while reading it.",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "limit" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The most members one page returns."
+          },
+          "members" : {
+            "type" : "array",
+            "description" : "The page. Members are ordered active before inactive, then by display label ignoring case, then by IRI.",
+            "items" : {
+              "$ref" : "#/components/schemas/ValueConstraintExpansionMember"
+            }
+          },
+          "offset" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The position of the first member returned."
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "complete when every source was read locally. unavailable when a source, release or reference cannot be read locally; members is then empty and diagnostics says why.",
+            "enum" : [ "complete", "unavailable" ]
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many terms match after the filter and activeOnly, counting at most the ceiling of 50,000. 0 when the expansion is unavailable."
+          },
+          "totalCapped" : {
+            "type" : "boolean",
+            "description" : "Whether the expansion stopped at the ceiling, so that more terms may match than total counts."
+          }
+        },
+        "required" : [ "diagnostics", "limit", "members", "offset", "status", "total", "totalCapped" ]
+      },
+      "ValueConstraintExpansionMember" : {
+        "type" : "object",
+        "description" : "One term a value constraint admits, as the local release it was read from holds it.",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "description" : "The notation the release declares for the term, else the code its code system derives from the IRI."
+          },
+          "display" : {
+            "type" : "string",
+            "description" : "The term's label in the requested language when the release holds one, else its preferred label."
+          },
+          "inactive" : {
+            "type" : "boolean",
+            "description" : "Whether the release marks the term obsolete or retired."
+          },
+          "iri" : {
+            "type" : "string",
+            "description" : "The term's IRI."
+          },
+          "sourceAcronym" : {
+            "type" : "string",
+            "description" : "The acronym of the vocabulary the term was read from."
+          },
+          "system" : {
+            "type" : "string",
+            "description" : "The canonical URI of the term's code system, else the vocabulary's acronym."
+          },
+          "version" : {
+            "type" : "string",
+            "description" : "The identifier of the release the term was read from."
+          }
+        },
+        "required" : [ "inactive", "iri" ]
       }
     },
     "securitySchemes" : {
