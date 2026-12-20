@@ -542,7 +542,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SchemaArtifactDocument"
+                $ref: "#/components/schemas/ValueConstraintDocument"
           description: The value constraint
         "401":
           content:
@@ -580,7 +580,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SchemaArtifactDocument"
+                $ref: "#/components/schemas/ValueConstraintDocument"
           description: The open value constraint
         "401":
           content:
@@ -610,9 +610,12 @@ paths:
         \ The resource server decides openness, resolves every value constraint the\
         \ open one references, and asks the terminology server to expand the rules;\
         \ this route relays that answer under OpenView's URL. Only the parameters\
-        \ this route declares are forwarded, and no credential is involved or forwarded.\
-        \ The answer holds only terms, never the identity or metadata of a value constraint\
-        \ the open one references, and it is never cached."
+        \ this route declares are forwarded, as sent, so the resource server decides\
+        \ openness before it judges any of them: a closed value constraint answers\
+        \ 401 whatever its parameters, and an open one refuses a malformed one with\
+        \ 400. No credential is involved or forwarded. The answer holds only terms,\
+        \ never the identity or metadata of a value constraint the open one references,\
+        \ and it is never cached."
       operationId: expandValueConstraint
       parameters:
       - description: Artifact identifier. Either the bare identifier or the full IRI
@@ -661,6 +664,7 @@ paths:
         name: activeOnly
         schema:
           type: boolean
+          default: false
       - description: "A BCP-47 language tag, such as fr. Each member displays its\
           \ label in that language when its release holds one."
         in: query
@@ -679,9 +683,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CedarError"
-          description: "The value constraint is not coded, a value constraint it references\
-            \ does not resolve, limit or count is outside 1 to 200, limit and count\
-            \ differ, offset is negative, or lang is malformed"
+          description: "The value constraint is open, and it is not coded, a value\
+            \ constraint it references does not resolve, limit, count or offset is\
+            \ not an integer, activeOnly is not true or false, limit or count is outside\
+            \ 1 to 200, limit and count differ, offset is negative, or lang is malformed"
         "401":
           content:
             application/json:
@@ -890,6 +895,7 @@ components:
           - bindingWritesDisabled
           - compactBody
           - compactNeedsYaml
+          - compositionDisabled
           - definitionWritesDisabled
           - dependency-limit
           - dependency-unavailable
@@ -1301,6 +1307,105 @@ components:
         type:
           type: string
           description: Always `object`.
+    ValueConstraintDocument:
+      type: object
+      additionalProperties: true
+      description: A standalone value constraint. Beyond the common artifact keys
+        it carries the model's versioning keys and its rules under `_valueConstraints`.
+        It has none of a field's JSON Schema keys. The rules under `_valueConstraints`
+        depend on the datatype.
+      properties:
+        '@context':
+          type: object
+          additionalProperties: true
+          description: JSON-LD context for the keys the artifact uses.
+        '@id':
+          type: string
+          format: uri
+          description: "The artifact's IRI. The server mints it on a POST, so a body\
+            \ sent to POST carries none; a body sent to PUT carries the IRI of the\
+            \ path."
+        '@type':
+          type: string
+          format: uri
+          description: IRI of the artifact kind.
+          enum:
+          - https://schema.metadatacenter.org/core/ValueConstraint
+        _annotations:
+          type: object
+          additionalProperties: true
+          description: "Annotations, keyed by property IRI, each a literal under `@value`\
+            \ or an IRI under `@id`."
+          nullable: true
+        _valueConstraints:
+          type: object
+          additionalProperties: true
+          description: "The rules: the datatype under `datatype` and the rule keys\
+            \ that datatype admits, such as a string's length and pattern, a number's\
+            \ range, or a coded constraint's ontologies, classes, branches, value\
+            \ sets, intersections, references and exclusions."
+        bibo:status:
+          type: string
+          description: Publication status. A published revision can no longer be changed.
+          enum:
+          - bibo:draft
+          - bibo:published
+        oslc:modifiedBy:
+          type: string
+          format: uri
+          description: IRI of the user who last changed it.
+        pav:createdBy:
+          type: string
+          format: uri
+          description: IRI of the user who created it.
+        pav:createdOn:
+          type: string
+          format: date-time
+          description: When the artifact was created.
+        pav:derivedFrom:
+          type: string
+          format: uri
+          description: "IRI of the value constraint this one was copied from, when\
+            \ there is one."
+          nullable: true
+        pav:lastUpdatedOn:
+          type: string
+          format: date-time
+          description: When the artifact was last changed.
+        pav:previousVersion:
+          type: string
+          format: uri
+          description: "IRI of the published revision this draft succeeds, when there\
+            \ is one."
+          nullable: true
+        pav:version:
+          type: string
+          description: The value constraint's own version. A new draft is 0.0.1.
+        schema:description:
+          type: string
+          description: Description shown with the name.
+        schema:identifier:
+          type: string
+          description: Caller-assigned identifier.
+          nullable: true
+        schema:name:
+          type: string
+          description: Display name.
+        schema:schemaVersion:
+          type: string
+          description: Version of the CEDAR model the value constraint conforms to.
+        skos:altLabel:
+          type: array
+          description: "Alternate labels, when any are stated."
+          items:
+            type: string
+            description: "Alternate labels, when any are stated."
+            nullable: true
+          nullable: true
+        skos:prefLabel:
+          type: string
+          description: "Preferred label, when one is stated."
+          nullable: true
     ValueConstraintExpansion:
       type: object
       description: |

@@ -111,8 +111,8 @@ class OpenViewValueConstraintExpandProxyTest {
     assertNull(requests.get(before).getRawQuery(), "an undeclared parameter is dropped");
 
     get("/value-constraints/" + UUID + "/expand?count=7&activeOnly=FALSE", false);
-    assertEquals(Map.of("count", "7", "activeOnly", "false"), query(requests.get(before + 1)),
-        "each value travels as the route bound it");
+    assertEquals(Map.of("count", "7", "activeOnly", "FALSE"), query(requests.get(before + 1)),
+        "each declared value travels as sent, for the resource server to judge");
   }
 
   @Test void relaysRefusalsUnchangedWithoutRetry() throws Exception {
@@ -130,12 +130,24 @@ class OpenViewValueConstraintExpandProxyTest {
     }
   }
 
-  @Test void refusesAMalformedBooleanBeforeRelaying() throws Exception {
+  /**
+   * A malformed number or flag is relayed as sent rather than refused here, so the resource server decides openness
+   * first: a closed value constraint answers 401 and an open one 400, whatever OpenView could have judged.
+   */
+  @Test void relaysAMalformedParameterSoOpennessIsDecidedFirst() throws Exception {
+    for (int code : List.of(401, 400)) {
+      status.set(code);
+      body = "{\"statusCode\":" + code + "}";
+      int before = requests.size();
+      var response = get("/value-constraints/" + UUID + "/expand?activeOnly=yes&limit=abc&offset=x&count=1.5", false);
+      assertEquals(code, response.statusCode(), response.body());
+      assertEquals(List.of("no-store"), response.headers().allValues("Cache-Control"));
+      assertEquals(before + 1, requests.size(), "the resource server judges the parameters");
+      assertEquals(Map.of("activeOnly", "yes", "limit", "abc", "offset", "x", "count", "1.5"),
+          query(requests.get(before)));
+    }
+    body = EXPANSION;
     status.set(200);
-    int before = requests.size();
-    var response = get("/value-constraints/" + UUID + "/expand?activeOnly=yes", false);
-    assertEquals(400, response.statusCode(), response.body());
-    assertEquals(before, requests.size(), "a refused request is never relayed");
   }
 
   private static Map<String, String> query(URI upstream) {
