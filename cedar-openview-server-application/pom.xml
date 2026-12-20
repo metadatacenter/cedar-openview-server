@@ -5,7 +5,7 @@
   <parent>
     <groupId>org.metadatacenter</groupId>
     <artifactId>cedar-openview-server</artifactId>
-    <version>3.0.9</version>
+    <version>3.0.10</version>
   </parent>
 
   <groupId>org.metadatacenter</groupId>
@@ -34,15 +34,6 @@
       <groupId>org.metadatacenter</groupId>
       <artifactId>cedar-server-rest-library</artifactId>
     </dependency>
-    <dependency>
-      <groupId>org.metadatacenter</groupId>
-      <artifactId>cedar-workspace-operations-library</artifactId>
-    </dependency>
-
-    <dependency>
-      <groupId>org.metadatacenter</groupId>
-      <artifactId>cedar-user-operations-library</artifactId>
-    </dependency>
 
     <dependency>
       <groupId>org.apache.httpcomponents.client5</groupId>
@@ -69,23 +60,8 @@
     </dependency>
 
     <dependency>
-      <groupId>org.metadatacenter</groupId>
-      <artifactId>cedar-server-utils-core-library</artifactId>
-    </dependency>
-
-    <dependency>
-      <groupId>org.metadatacenter</groupId>
-      <artifactId>cedar-server-globals-library</artifactId>
-    </dependency>
-
-    <dependency>
       <groupId>org.apache.httpcomponents.core5</groupId>
       <artifactId>httpcore5</artifactId>
-    </dependency>
-
-    <dependency>
-      <groupId>org.metadatacenter</groupId>
-      <artifactId>cedar-cache-operations-library</artifactId>
     </dependency>
 
     <dependency>

@@ -42,7 +42,7 @@ public class FoldersResource extends AbstractOpenViewResource {
           + "`/open/folders` route; this route relays that answer under OpenView's URL, with its paging links "
           + "pointing back here. No credentials are involved, and none are forwarded. The breadcrumb "
           + "contains ancestor names only; child summaries contain only their identifier, type, and "
-          + "name, and for a field, element or template its version and publication status. No ACL, provenance, timestamp, DOI, or caller-specific permission fields are returned.")
+          + "name, and for a field, element, template or value constraint its version and publication status. No ACL, provenance, timestamp, DOI, or caller-specific permission fields are returned.")
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "The folder's contents and its path",
           content = @Content(schema = @Schema(ref = "#/components/schemas/OpenViewFolderResponse"))),
@@ -57,7 +57,7 @@ public class FoldersResource extends AbstractOpenViewResource {
       @Parameter(description = "Folder identifier. Either the bare identifier or the full IRI is accepted.",
           required = true)
       @PathParam(PP_ID) String id,
-      @Parameter(description = "Comma-separated artifact types to include, in place of all of them.")
+      @Parameter(description = "Comma-separated types to include: folder, field, element, template, instance, value-constraint.")
       @QueryParam(QP_RESOURCE_TYPES) Optional<String> resourceTypes,
       @Parameter(description = "Which versions to include: `latest`, `latest-by-status`, or `all`.",
           schema = @Schema(allowableValues = {"latest", "latest-by-status", "all"}))
