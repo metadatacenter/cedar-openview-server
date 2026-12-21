@@ -156,9 +156,7 @@ components:
       additionalProperties: false
     ValueConstraintExpansion:
       type: object
-      description: |
-        One page of the terms an open coded value constraint admits, read from local terminology
-        snapshots alone. It is the resource server's expansion, relayed unchanged.
+      description: One page of the terms a value constraint admits, read from local terminology snapshots alone.
       required:
         - status
         - total
