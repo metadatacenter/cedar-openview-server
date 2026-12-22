@@ -18,7 +18,7 @@ info:
     An artifact or folder is served when it is open itself, or when a folder above it is. Anything
     else is refused, and nothing here writes.
   title: CEDAR OpenView Server API
-  version: 3.0.10
+  version: 3.0.11
 paths:
   /:
     get:
@@ -1408,9 +1408,8 @@ components:
           nullable: true
     ValueConstraintExpansion:
       type: object
-      description: |
-        One page of the terms an open coded value constraint admits, read from local terminology
-        snapshots alone. It is the resource server's expansion, relayed unchanged.
+      description: "One page of the terms a value constraint admits, read from local\
+        \ terminology snapshots alone."
       properties:
         diagnostics:
           type: array
