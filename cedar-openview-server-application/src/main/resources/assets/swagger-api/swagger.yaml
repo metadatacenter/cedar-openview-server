@@ -41,10 +41,11 @@ paths:
         \ server decides openness and builds the listing on its `/open/folders` route;\
         \ this route relays that answer under OpenView's URL, with its paging links\
         \ pointing back here. No credentials are involved, and none are forwarded.\
-        \ The breadcrumb contains ancestor names only; child summaries contain only\
-        \ their identifier, type, and name, and for a field, element, template or\
-        \ value constraint its version and publication status. No ACL, provenance,\
-        \ timestamp, DOI, or caller-specific permission fields are returned."
+        \ The breadcrumb starts at the highest open folder and contains each folder's\
+        \ identifier and name; child summaries contain only their identifier, type,\
+        \ and name, and for a field, element, template or value constraint its version\
+        \ and publication status. No ACL, provenance, timestamp, DOI, or caller-specific\
+        \ permission fields are returned."
       operationId: findFolder
       parameters:
       - description: Folder identifier. Either the bare identifier or the full IRI
@@ -1111,9 +1112,10 @@ components:
       additionalProperties: false
       description: |
         One page of an anonymously readable folder. Opening a folder makes the full subtree below
-        it public. The response is caller-independent and contains only public child summaries,
-        ancestor names, and normalized paging metadata. It is the resource server's
-        OpenFolderResponse, relayed, with its paging links pointing at OpenView.
+        it public. The response is caller-independent and contains only the folder's name and
+        description, public child summaries, the public part of its path, and normalized paging
+        metadata. It is the resource server's OpenFolderResponse, relayed, with its paging links
+        pointing at OpenView.
       properties:
         '@context':
           type: object
@@ -1122,6 +1124,8 @@ components:
         currentOffset:
           type: integer
           format: int64
+        folder:
+          $ref: "#/components/schemas/OpenViewFolderSummary"
         nodeListQueryType:
           type: string
         paging:
@@ -1145,22 +1149,44 @@ components:
       required:
       - '@context'
       - currentOffset
+      - folder
       - nodeListQueryType
       - pathInfo
       - request
       - resources
       - totalCount
-    OpenViewPathSegment:
+    OpenViewFolderSummary:
       type: object
       additionalProperties: false
-      description: |
-        One breadcrumb segment. Ancestor names are public when a folder is open, but ancestor
-        identifiers and all other graph properties are not.
+      description: "The listed folder itself, with the name and description its owner\
+        \ gave it."
       properties:
+        '@id':
+          type: string
+          format: uri
+        schema:description:
+          type: string
         schema:name:
           type: string
           nullable: true
       required:
+      - '@id'
+      - schema:name
+    OpenViewPathSegment:
+      type: object
+      additionalProperties: false
+      description: |
+        One breadcrumb segment. The breadcrumb starts at the highest open folder, so every segment is
+        itself publicly readable. Private folders above it are left out.
+      properties:
+        '@id':
+          type: string
+          format: uri
+        schema:name:
+          type: string
+          nullable: true
+      required:
+      - '@id'
       - schema:name
     OpenViewResourceSummary:
       type: object

@@ -66,7 +66,8 @@ class OpenViewFolderProxyTest {
     String normalized = "resource_types=template&version=all&publication_status=all&sort=name";
     body = "{\"totalCount\":3,\"currentOffset\":1,\"nodeListQueryType\":\"folder-content\","
         + "\"resources\":[{\"@id\":\"https://repo.metadatacenter.orgx/templates/t\",\"resourceType\":\"template\","
-        + "\"schema:name\":\"Open\"}],\"pathInfo\":[{\"schema:name\":\"Ancestor\"}],"
+        + "\"schema:name\":\"Open\"}],\"folder\":{\"schema:name\":\"Lung\",\"schema:description\":\"Lung samples\"},"
+        + "\"pathInfo\":[{\"@id\":\"https://repo.metadatacenter.orgx/folders/a\",\"schema:name\":\"Ancestor\"}],"
         + "\"request\":{\"limit\":1,\"offset\":1},"
         + "\"paging\":{\"first\":\"" + upstreamBase + "?" + normalized + "&offset=0&limit=1\","
         + "\"next\":\"" + upstreamBase + "?" + normalized + "&offset=2&limit=1\"},"
@@ -100,7 +101,10 @@ class OpenViewFolderProxyTest {
       assertEquals(own + "?" + normalized + "&offset=2&limit=1", relayed.path("paging").path("next").asText());
       assertEquals(3, relayed.path("totalCount").asInt());
       assertEquals("Open", relayed.path("resources").path(0).path("schema:name").asText());
+      assertEquals("Lung", relayed.path("folder").path("schema:name").asText());
+      assertEquals("Lung samples", relayed.path("folder").path("schema:description").asText());
       assertEquals("Ancestor", relayed.path("pathInfo").path(0).path("schema:name").asText());
+      assertEquals("https://repo.metadatacenter.orgx/folders/a", relayed.path("pathInfo").path(0).path("@id").asText());
       assertFalse(response.body().contains("127.0.0.1"), "No link may name the resource server");
     }
   }

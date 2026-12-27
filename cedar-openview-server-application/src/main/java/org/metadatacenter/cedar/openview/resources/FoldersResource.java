@@ -41,7 +41,7 @@ public class FoldersResource extends AbstractOpenViewResource {
           + "subtree readable. The resource server decides openness and builds the listing on its "
           + "`/open/folders` route; this route relays that answer under OpenView's URL, with its paging links "
           + "pointing back here. No credentials are involved, and none are forwarded. The breadcrumb "
-          + "contains ancestor names only; child summaries contain only their identifier, type, and "
+          + "starts at the highest open folder and contains each folder's identifier and name; child summaries contain only their identifier, type, and "
           + "name, and for a field, element, template or value constraint its version and publication status. No ACL, provenance, timestamp, DOI, or caller-specific permission fields are returned.")
   @ApiResponses({
       @ApiResponse(responseCode = "200", description = "The folder's contents and its path",
