@@ -936,7 +936,6 @@ components:
           - publishedStatusRequired
           - referenceCheckUnavailable
           - referenceOperandCopyUnavailable
-          - rejected-alias
           - roundTripFailed
           - snapshot-mismatch
           - successorExists
